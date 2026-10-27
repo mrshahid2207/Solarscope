@@ -1,8 +1,10 @@
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
 
 import joblib
 import numpy as np
@@ -197,19 +199,122 @@ def compute_feature_importance(pipeline, X_val, y_val, top_k=20):
     }
 
 
-def main():
-    if len(sys.argv) > 1:
-        csv_path = Path(sys.argv[1])
+def find_dataset(csv_path: Optional[Union[str, Path]] = None) -> Path:
+    """Finds the dataset file across command-line arguments, env vars, and candidate paths."""
+    if csv_path is not None:
+        p = Path(csv_path)
+        if p.is_file():
+            return p.resolve()
+
+    for var in ["SOLARSCOPE_DATASET_PATH", "DATASET_PATH"]:
+        env_val = os.environ.get(var)
+        if env_val and Path(env_val).is_file():
+            return Path(env_val).resolve()
+
+    candidates = [
+        ROOT / "Solar Cell data set.csv",
+        ROOT.parent / "Solar Cell data set.csv",
+        ROOT.parent / "backend" / "Solar Cell data set.csv",
+        Path.cwd() / "Solar Cell data set.csv",
+        Path.cwd() / "backend" / "Solar Cell data set.csv",
+        ROOT / "solar_dataset.csv",
+        ROOT.parent / "solar_dataset.csv",
+        Path("D:/SolarScope_Submission/backend/Solar Cell data set.csv"),
+        Path("D:/SolarScope_Submission/Solar Cell data set.csv"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/backend/Solar Cell data set.csv"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/Solar Cell data set.csv"),
+    ]
+    for c in candidates:
+        if c.is_file():
+            return c.resolve()
+
+    raise FileNotFoundError(
+        f"Solar cell dataset 'Solar Cell data set.csv' not found. "
+        f"Searched: {[str(c) for c in candidates]}"
+    )
+
+
+def train_xgboost_pipeline(
+    csv_path: Optional[Union[str, Path]] = None,
+    output_dir: Optional[Union[str, Path]] = None,
+) -> Path:
+    """Fast, standalone training and serialization of the production XGBoost pipeline."""
+    csv_file = find_dataset(csv_path)
+    out_dir = Path(output_dir).resolve() if output_dir else ARTIFACTS
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"[SolarScope] Fast standalone XGBoost training from: {csv_file}", flush=True)
+    df = pd.read_csv(csv_file, low_memory=False)
+    if TARGET not in df.columns:
+        raise ValueError(f"Target column '{TARGET}' not found in CSV.")
+
+    df[TARGET] = pd.to_numeric(df[TARGET], errors="coerce")
+    valid_df = df[df[TARGET].notna() & (df[TARGET] > 0) & (df[TARGET] <= 30)].copy()
+    y = valid_df[TARGET].values
+    X = valid_df.drop(columns=[c for c in LEAKAGE_COLUMNS if c in valid_df.columns])
+    input_columns = X.columns.tolist()
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+
+    preprocessor, _, _ = build_preprocessor(X_train)
+    xgb_model = XGBRegressor(
+        n_estimators=400,
+        max_depth=10,
+        learning_rate=0.06,
+        subsample=0.85,
+        colsample_bytree=0.85,
+        reg_lambda=1.0,
+        objective="reg:squarederror",
+        random_state=42,
+        n_jobs=-1,
+    )
+    pipeline = Pipeline([
+        ("preprocessor", preprocessor),
+        ("model", xgb_model),
+    ])
+    pipeline.fit(X_train, y_train)
+
+    y_pred = pipeline.predict(X_test)
+    r2 = float(r2_score(y_test, y_pred))
+    mae = float(mean_absolute_error(y_test, y_pred))
+    rmse = float(mean_squared_error(y_test, y_pred) ** 0.5)
+
+    xgb_out = out_dir / "xgboost.joblib"
+    joblib.dump(
+        {
+            "pipeline": pipeline,
+            "input_columns": input_columns,
+            "model_name": "XGBoost",
+            "version": "2.0-research-grade",
+            "metrics": {
+                "R2": round(r2, 4),
+                "MAE": round(mae, 4),
+                "RMSE": round(rmse, 4),
+            },
+        },
+        xgb_out,
+    )
+    print(
+        f"[SolarScope] Successfully saved XGBoost artifact: {xgb_out} "
+        f"(R2: {r2:.4f}, RMSE: {rmse:.4f})",
+        flush=True,
+    )
+    return xgb_out
+
+
+def main(csv_path: Optional[Union[str, Path]] = None):
+    if csv_path is None:
+        if len(sys.argv) > 1:
+            csv_file = find_dataset(sys.argv[1])
+        else:
+            csv_file = find_dataset()
     else:
-        csv_path = ROOT / "Solar Cell data set.csv"
-        if not csv_path.exists():
-            csv_path = ROOT / "solar_dataset.csv"
+        csv_file = find_dataset(csv_path)
 
-    if not csv_path.exists():
-        raise FileNotFoundError(f"Dataset not found at: {csv_path}")
-
-    print(f"Loading dataset from: {csv_path}", flush=True)
-    df = pd.read_csv(csv_path, low_memory=False)
+    print(f"Loading dataset from: {csv_file}", flush=True)
+    df = pd.read_csv(csv_file, low_memory=False)
     before_rows = len(df)
 
     if TARGET not in df.columns:

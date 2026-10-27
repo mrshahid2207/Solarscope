@@ -265,7 +265,7 @@ python research/workstream_e_explainability/run.py
 
 ## 7. Automated Test Suite & Verification
 
-The project includes 30 automated unit and integration tests covering all challenges:
+The project includes 36 automated unit, integration, and model-artifact tests covering all challenges:
 
 ```bash
 pytest tests/ -v
@@ -278,10 +278,35 @@ pytest tests/ -v
 - `tests/test_challenge4_multioutput.py`: 4 tests (4 JV targets presence, joint RF vs independent RF vs XGBoost, physical consistency).
 - `tests/test_challenge5_6_explainability_uncertainty.py`: 4 tests (90% conformal coverage verification $\ge 89\%$, Saabas tree path decomposition, OOD sensitivity).
 - `tests/test_challenge7_api_frontend.py`: 3 tests (FastAPI `/api/health`, `/docs`, `/api/predict` backward compatibility & research enrichment, `/api/research/*` endpoints).
+- `tests/test_model_artifacts.py`: 6 tests (Path resolution, dataset resolution, XGBoost loading, informative 503 handling, live `/api/predict` execution, `/api/metrics` and `/api/feature-importance`).
 
 ---
 
-## 8. Limitations & Scientific Context
+## 8. Artifact Resolution, Self-Healing Fallback & Render Deployment
+
+### Artifact Resolution & Self-Healing
+SolarScope features multi-directory artifact resolution and an automatic on-the-fly training fallback:
+1. **Multi-Location Search**: Looks across candidate paths (`ROOT/artifacts`, `PROJECT_ROOT/backend/artifacts`, `D:/SolarScope_Submission/backend/artifacts`, etc.) and honors optional `SOLARSCOPE_ARTIFACTS_DIR` and `SOLARSCOPE_DATASET_PATH` environment variables.
+2. **Production Artifacts in Git**: Lightweight production models (`backend/artifacts/xgboost.joblib` at 3.3 MB and `backend/artifacts/random_forest.joblib` at 45.8 MB) are tracked directly in Git, allowing instant deployment without re-training.
+3. **Resilient Auto-Training Fallback**: If `xgboost.joblib` is deleted or missing on a clean machine where `Solar Cell data set.csv` is present, `backend/main.py` automatically trains and serializes the XGBoost pipeline in ~7 seconds without throwing an error.
+
+### Render Cloud Deployment
+To deploy the project to Render as a Web Service:
+1. **Repository**: Link your GitHub repository (`https://github.com/mrshahid2207/Solarscope.git`).
+2. **Environment**: Python 3.
+3. **Build Command**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. **Start Command**:
+   ```bash
+   uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+   ```
+5. **Port**: Render automatically provisions `$PORT`. The application binds dynamically.
+
+---
+
+## 9. Limitations & Scientific Context
 
 1. **Retrospective Experimental Bias**: The dataset comprises published literature records, which historically suffer from publication bias (over-representation of champion devices).
 2. **Missing Feature Density**: Certain columns (e.g. detailed solvent additives or layer thicknesses) have high missingness in published papers and rely on median/mode imputation.

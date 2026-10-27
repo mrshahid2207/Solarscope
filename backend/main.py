@@ -1,8 +1,10 @@
 import json
 import math
+import os
 import sys
+import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 import joblib
 import numpy as np
@@ -108,17 +110,137 @@ class PredictionRequest(BaseModel):
         return v
 
 
-# --- ARTIFACT CACHING & LOADERS ---
+# --- ARTIFACT RESOLUTION, CACHING & LOADERS ---
 _LOADED_MODELS: Dict[str, Any] = {}
+_TRAIN_LOCK = threading.Lock()
+
+
+def get_candidate_artifact_dirs() -> List[Path]:
+    """Returns an ordered list of candidate directories where model artifacts may reside."""
+    candidates = []
+    for var in ["SOLARSCOPE_ARTIFACTS_DIR", "ARTIFACTS_DIR"]:
+        val = os.environ.get(var)
+        if val:
+            candidates.append(Path(val).resolve())
+
+    candidates.extend([
+        ARTIFACTS,
+        ROOT / "artifacts",
+        PROJECT_ROOT / "backend" / "artifacts",
+        PROJECT_ROOT / "artifacts",
+        Path.cwd() / "backend" / "artifacts",
+        Path.cwd() / "artifacts",
+        Path("D:/SolarScope_Submission/backend/artifacts"),
+        Path("D:/SolarScope_Submission/artifacts"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/backend/artifacts"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/SolarScope_Submission/backend/artifacts"),
+    ])
+
+    seen = set()
+    unique = []
+    for c in candidates:
+        s = str(c.resolve()) if c.exists() else str(c)
+        if s not in seen:
+            seen.add(s)
+            unique.append(c)
+    return unique
+
+
+def resolve_artifact_file(filename: str) -> Optional[Path]:
+    """Finds an existing artifact file across candidate artifact directories."""
+    for d in get_candidate_artifact_dirs():
+        p = d / filename
+        if p.is_file():
+            return p.resolve()
+    return None
+
+
+def find_dataset_file() -> Optional[Path]:
+    """Finds the dataset file across env vars and project candidate locations."""
+    for var in ["SOLARSCOPE_DATASET_PATH", "DATASET_PATH"]:
+        val = os.environ.get(var)
+        if val and Path(val).is_file():
+            return Path(val).resolve()
+
+    candidates = [
+        ROOT / "Solar Cell data set.csv",
+        PROJECT_ROOT / "backend" / "Solar Cell data set.csv",
+        PROJECT_ROOT / "Solar Cell data set.csv",
+        Path.cwd() / "backend" / "Solar Cell data set.csv",
+        Path.cwd() / "Solar Cell data set.csv",
+        Path("D:/SolarScope_Submission/backend/Solar Cell data set.csv"),
+        Path("D:/SolarScope_Submission/Solar Cell data set.csv"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/backend/Solar Cell data set.csv"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/SolarScope_Submission/backend/Solar Cell data set.csv"),
+    ]
+    for c in candidates:
+        if c.is_file():
+            return c.resolve()
+    return None
+
+
+def ensure_xgboost_artifact() -> Optional[Path]:
+    """If xgboost.joblib is missing, attempt to train it on-the-fly from the dataset."""
+    existing = resolve_artifact_file("xgboost.joblib")
+    if existing and existing.is_file():
+        return existing
+
+    csv_file = find_dataset_file()
+    if not csv_file:
+        return None
+
+    with _TRAIN_LOCK:
+        existing = resolve_artifact_file("xgboost.joblib")
+        if existing and existing.is_file():
+            return existing
+
+        target_dir = ROOT / "artifacts"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            from backend.train_model import train_xgboost_pipeline
+            print(f"[SolarScope] 'xgboost.joblib' missing. Auto-training on {csv_file}...", flush=True)
+            out_path = train_xgboost_pipeline(csv_path=csv_file, output_dir=target_dir)
+            if out_path and out_path.is_file():
+                return out_path
+        except Exception as exc:
+            print(f"[SolarScope] Fallback auto-training encountered error: {exc}", flush=True)
+            return None
+    return resolve_artifact_file("xgboost.joblib")
+
+
+def resolve_research_file(rel_path: str) -> Optional[Path]:
+    """Resolves research artifact file across candidate research directories."""
+    candidates = [
+        RESEARCH_DIR / rel_path,
+        PROJECT_ROOT / "research" / rel_path,
+        Path.cwd() / "research" / rel_path,
+        Path("D:/SolarScope_Submission/research") / rel_path,
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/research") / rel_path,
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/SolarScope_Submission/research") / rel_path,
+    ]
+    for c in candidates:
+        if c.is_file():
+            return c.resolve()
+    return None
+
 
 def load_artifact(name: str):
     if name in _LOADED_MODELS:
         return _LOADED_MODELS[name]
-    path = ARTIFACTS / f"{name}.joblib"
-    if not path.exists():
+
+    path = resolve_artifact_file(f"{name}.joblib")
+    if path is None and name == "xgboost":
+        path = ensure_xgboost_artifact()
+
+    if path is None or not path.exists():
+        dirs_searched = [str(d) for d in get_candidate_artifact_dirs() if d.exists()]
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Trained model artifact '{name}' not found. Please run training scripts first.",
+            detail=(
+                f"Trained model artifact '{name}' not found. "
+                f"Searched candidate locations: {dirs_searched}. "
+                "Please run 'python backend/train_model.py' to generate artifacts."
+            ),
         )
     try:
         loaded = joblib.load(path)
@@ -127,41 +249,47 @@ def load_artifact(name: str):
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Could not load model artifact: {exc}",
+            detail=f"Could not load model artifact '{name}' from {path}: {exc}",
         )
 
+
 def get_multioutput_artifact():
-    path = RESEARCH_DIR / "workstream_d_multioutput" / "artifacts" / "multioutput_rf.joblib"
-    if not path.exists():
+    if "multioutput_rf" in _LOADED_MODELS:
+        return _LOADED_MODELS["multioutput_rf"]
+    path = resolve_research_file("workstream_d_multioutput/artifacts/multioutput_rf.joblib")
+    if not path or not path.exists():
         return None
-    if "multioutput_rf" not in _LOADED_MODELS:
-        try:
-            _LOADED_MODELS["multioutput_rf"] = joblib.load(path)
-        except Exception:
-            return None
-    return _LOADED_MODELS.get("multioutput_rf")
+    try:
+        _LOADED_MODELS["multioutput_rf"] = joblib.load(path)
+        return _LOADED_MODELS["multioutput_rf"]
+    except Exception:
+        return None
+
 
 def get_explainability_artifact():
-    path = RESEARCH_DIR / "workstream_e_explainability" / "artifacts" / "explainability_uncertainty_bundle.joblib"
-    if not path.exists():
+    if "explainability_bundle" in _LOADED_MODELS:
+        return _LOADED_MODELS["explainability_bundle"]
+    path = resolve_research_file("workstream_e_explainability/artifacts/explainability_uncertainty_bundle.joblib")
+    if not path or not path.exists():
         return None
-    if "explainability_bundle" not in _LOADED_MODELS:
-        try:
-            _LOADED_MODELS["explainability_bundle"] = joblib.load(path)
-        except Exception:
-            return None
-    return _LOADED_MODELS.get("explainability_bundle")
+    try:
+        _LOADED_MODELS["explainability_bundle"] = joblib.load(path)
+        return _LOADED_MODELS["explainability_bundle"]
+    except Exception:
+        return None
+
 
 def get_clustering_artifact():
-    path = RESEARCH_DIR / "workstream_c_unsupervised" / "artifacts" / "unsupervised_models.joblib"
-    if not path.exists():
+    if "clustering_models" in _LOADED_MODELS:
+        return _LOADED_MODELS["clustering_models"]
+    path = resolve_research_file("workstream_c_unsupervised/artifacts/unsupervised_models.joblib")
+    if not path or not path.exists():
         return None
-    if "clustering_models" not in _LOADED_MODELS:
-        try:
-            _LOADED_MODELS["clustering_models"] = joblib.load(path)
-        except Exception:
-            return None
-    return _LOADED_MODELS.get("clustering_models")
+    try:
+        _LOADED_MODELS["clustering_models"] = joblib.load(path)
+        return _LOADED_MODELS["clustering_models"]
+    except Exception:
+        return None
 
 
 # --- CORE BASELINE ENDPOINTS ---
@@ -177,8 +305,8 @@ def health():
 
 @app.get("/api/metrics")
 def metrics():
-    path = ARTIFACTS / "metrics.json"
-    if not path.exists():
+    path = resolve_artifact_file("metrics.json")
+    if not path or not path.exists():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Evaluation metrics not found. Train models first.",
@@ -188,8 +316,8 @@ def metrics():
 
 @app.get("/api/feature-importance")
 def feature_importance():
-    path = ARTIFACTS / "feature_importance.json"
-    if not path.exists():
+    path = resolve_artifact_file("feature_importance.json")
+    if not path or not path.exists():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Feature importance data not found. Run backend/train_model.py first.",
@@ -353,28 +481,28 @@ def research_overview():
     overview = {}
 
     # Challenge 1: Performance
-    p1 = RESEARCH_DIR / "workstream_a_performance" / "artifacts" / "model_comparison_metrics.json"
-    if p1.exists():
+    p1 = resolve_research_file("workstream_a_performance/artifacts/model_comparison_metrics.json")
+    if p1 and p1.exists():
         overview["challenge_1_performance"] = json.loads(p1.read_text(encoding="utf-8"))
 
     # Challenge 2: Anomaly
-    p2 = RESEARCH_DIR / "workstream_b_anomaly" / "artifacts" / "anomaly_metrics.json"
-    if p2.exists():
+    p2 = resolve_research_file("workstream_b_anomaly/artifacts/anomaly_metrics.json")
+    if p2 and p2.exists():
         overview["challenge_2_anomaly"] = json.loads(p2.read_text(encoding="utf-8"))
 
     # Challenge 3: Unsupervised
-    p3 = RESEARCH_DIR / "workstream_c_unsupervised" / "artifacts" / "clustering_summary.json"
-    if p3.exists():
+    p3 = resolve_research_file("workstream_c_unsupervised/artifacts/clustering_summary.json")
+    if p3 and p3.exists():
         overview["challenge_3_unsupervised"] = json.loads(p3.read_text(encoding="utf-8"))
 
     # Challenge 4: Multi-Output
-    p4 = RESEARCH_DIR / "workstream_d_multioutput" / "artifacts" / "multioutput_metrics.json"
-    if p4.exists():
+    p4 = resolve_research_file("workstream_d_multioutput/artifacts/multioutput_metrics.json")
+    if p4 and p4.exists():
         overview["challenge_4_multioutput"] = json.loads(p4.read_text(encoding="utf-8"))
 
     # Challenge 5 & 6: Explainability & Uncertainty
-    p5 = RESEARCH_DIR / "workstream_e_explainability" / "artifacts" / "explainability_metrics.json"
-    if p5.exists():
+    p5 = resolve_research_file("workstream_e_explainability/artifacts/explainability_metrics.json")
+    if p5 and p5.exists():
         overview["challenge_5_6_explainability_uncertainty"] = json.loads(p5.read_text(encoding="utf-8"))
 
     return overview
@@ -383,8 +511,8 @@ def research_overview():
 @app.get("/api/research/clusters")
 def research_clusters():
     """Returns material archetypes and PCE statistics."""
-    p = RESEARCH_DIR / "workstream_c_unsupervised" / "artifacts" / "clustering_summary.json"
-    if not p.exists():
+    p = resolve_research_file("workstream_c_unsupervised/artifacts/clustering_summary.json")
+    if not p or not p.exists():
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Clustering summary not generated.")
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -392,8 +520,8 @@ def research_clusters():
 @app.get("/api/research/champions")
 def research_champions():
     """Returns top verified champion devices from the dataset."""
-    p = RESEARCH_DIR / "workstream_b_anomaly" / "artifacts" / "champion_cells.csv"
-    if not p.exists():
+    p = resolve_research_file("workstream_b_anomaly/artifacts/champion_cells.csv")
+    if not p or not p.exists():
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Champion cells artifact not generated.")
     df_champ = pd.read_csv(p, nrows=25)
     return df_champ.to_dict(orient="records")
@@ -464,5 +592,21 @@ def research_anomaly_check(request: PredictionRequest):
     }
 
 
-if FRONTEND.exists():
-    app.mount("/", StaticFiles(directory=str(FRONTEND), html=True), name="frontend")
+def resolve_frontend_dir() -> Optional[Path]:
+    candidates = [
+        FRONTEND,
+        PROJECT_ROOT / "frontend",
+        Path.cwd() / "frontend",
+        Path("D:/SolarScope_Submission/frontend"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/frontend"),
+        Path("C:/Users/Rehan/Downloads/solar_cell_ml_website_starter/SolarScope_Submission/frontend"),
+    ]
+    for d in candidates:
+        if d.is_dir() and (d / "index.html").exists():
+            return d.resolve()
+    return None
+
+
+frontend_dir = resolve_frontend_dir()
+if frontend_dir:
+    app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")

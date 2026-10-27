@@ -27,9 +27,22 @@ desktop.ini
 
 # Backup and temp files
 backup_*/
+*backup*
 *.bak
 *.tmp
 
-# Large binaries and submission archives (>100MB violates GitHub push limit)
+# Ignore large binary archives and large model weights (>100MB violates GitHub push limit)
 *.zip
+*.tar.gz
+research/**/artifacts/*.joblib
 *.joblib
+
+# Explicitly track lightweight production model artifacts (<50MB)
+!backend/artifacts/xgboost.joblib
+!backend/artifacts/random_forest.joblib
+!SolarScope_Submission/backend/artifacts/xgboost.joblib
+!SolarScope_Submission/backend/artifacts/random_forest.joblib
+!research/workstream_b_anomaly/artifacts/anomaly_detector.joblib
+!research/workstream_c_unsupervised/artifacts/unsupervised_models.joblib
+!SolarScope_Submission/research/workstream_b_anomaly/artifacts/anomaly_detector.joblib
+!SolarScope_Submission/research/workstream_c_unsupervised/artifacts/unsupervised_models.joblib

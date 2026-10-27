@@ -1,0 +1,124 @@
+{
+  "native_importances_top": {
+    "comp_is_lead_free": 0.03203,
+    "Perovskite_deposition_quenching_induced_crystallisation": 0.01542,
+    "comp_has_Pb": 0.01299,
+    "Perovskite_composition_c_ions_Br": 0.01044,
+    "Perovskite_composition_b_ions_Sn": 0.00825,
+    "comp_is_mixed_cation": 0.00782,
+    "comp_has_FA": 0.00776,
+    "Perovskite_composition_a_ions_(PDMA); FA": 0.00708,
+    "Perovskite_composition_b_ions_Pb; Sn": 0.0062,
+    "Perovskite_deposition_solvents_DMF; DMSO >> IPA": 0.00585,
+    "HTL_deposition_procedure_Unknown": 0.00583,
+    "HTL_stack_sequence_PTAA": 0.00517,
+    "Perovskite_additives_compounds_Cl; MDACl2": 0.00506,
+    "Perovskite_composition_short_form_MAPbI": 0.00506,
+    "HTL_stack_sequence_none": 0.00471,
+    "Cell_stack_sequence_SLG | ITO | PEDOT:PSS | Perovskite | PCBM-60 | BCP | LiF | Al": 0.00463,
+    "Cell_stack_sequence_PET | ITO | PEDOT:PSS | NiO-c | Perovskite | PCBM-60 | TIPD | Al": 0.00458,
+    "Perovskite_deposition_solvents_DMF; NNP": 0.00454,
+    "comp_normalized_MAPbSnI": 0.00449,
+    "Cell_stack_sequence_SLG | rGO | TiO2-c | TiO2-mp | Perovskite | Spiro-MeOTAD | Au": 0.00432
+  },
+  "permutation_importances_top": {
+    "Perovskite_deposition_quenching_induced_crystallisation": {
+      "mean_decrease_r2": 0.59532,
+      "std": 0.01968
+    },
+    "comp_is_mixed_cation": {
+      "mean_decrease_r2": 0.25877,
+      "std": 0.02047
+    },
+    "Backcontact_thickness_list": {
+      "mean_decrease_r2": 0.08129,
+      "std": 0.00914
+    },
+    "comp_has_FA": {
+      "mean_decrease_r2": 0.07278,
+      "std": 0.01069
+    },
+    "missingindicator_Backcontact_thickness_list": {
+      "mean_decrease_r2": 0.06203,
+      "std": 0.0044
+    },
+    "Perovskite_deposition_number_of_deposition_steps": {
+      "mean_decrease_r2": 0.00979,
+      "std": 0.00057
+    },
+    "comp_has_Br": {
+      "mean_decrease_r2": 0.0077,
+      "std": 0.0024
+    },
+    "comp_has_Pb": {
+      "mean_decrease_r2": 0.00474,
+      "std": 0.00601
+    },
+    "comp_has_Cl": {
+      "mean_decrease_r2": 0.00017,
+      "std": 6e-05
+    },
+    "comp_has_Sn": {
+      "mean_decrease_r2": 0.00014,
+      "std": 9e-05
+    },
+    "Cell_stack_sequence_Eu(TTA)2(Phen)MAA | SLG | FTO | TiO2-c | Perovskite | Spiro-MeOTAD | NiO | Ag | NiO | NaYF4 | Ag": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_MAGeBrI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_MAFePbI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_MAEuPbI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_MACoPbI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_MACaPbI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_MABiI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_MABaPbI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_IMMAPbI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    },
+    "comp_normalized_HAPbI": {
+      "mean_decrease_r2": 0.0,
+      "std": 0.0
+    }
+  },
+  "grouped_domain_importance": [
+    {
+      "domain": "Deposition & Crystallization",
+      "importance_score": 0.60511,
+      "share_pct": 55.38
+    },
+    {
+      "domain": "Perovskite Composition",
+      "importance_score": 0.34432,
+      "share_pct": 31.51
+    },
+    {
+      "domain": "Back Contact & Thickness",
+      "importance_score": 0.14332,
+      "share_pct": 13.12
+    }
+  ],
+  "interpretation_note": "Predictive feature importance indicates empirical association in the historical training records, not mechanistic proof or causal validation. High importance reflects strong statistical predictive signal."
+}

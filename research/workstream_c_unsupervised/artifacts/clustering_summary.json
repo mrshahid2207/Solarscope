@@ -1,0 +1,129 @@
+{
+  "n_samples": 41418,
+  "n_features_engineered": 22,
+  "pca_explained_variance_10_components": 0.8065,
+  "pca_variance_per_component": [
+    0.2201,
+    0.1256,
+    0.0896,
+    0.0703,
+    0.0596,
+    0.0553,
+    0.0479,
+    0.0474,
+    0.0463,
+    0.0445
+  ],
+  "clusters": {
+    "Cluster_0": {
+      "cluster_id": 0,
+      "archetype_name": "Traditional MAPbI3 Methylammonium Formulation",
+      "sample_count": 20067,
+      "percentage_of_dataset": 48.45,
+      "pce_statistics": {
+        "mean": 11.57,
+        "std": 4.92,
+        "median": 12.15,
+        "q25": 8.15,
+        "q75": 15.38,
+        "iqr": 7.23,
+        "max": 30.01,
+        "champion_rate_pce_ge_18": 8.22
+      },
+      "chemical_features": {
+        "multi_cation_fraction": 0.065,
+        "mixed_halide_fraction": 0.001,
+        "lead_free_fraction": 0.0,
+        "nip_architecture_fraction": 0.999
+      }
+    },
+    "Cluster_1": {
+      "cluster_id": 1,
+      "archetype_name": "Multi-Cation Mixed-Halide (Cs/FA/MA, Br/I)",
+      "sample_count": 9519,
+      "percentage_of_dataset": 22.98,
+      "pce_statistics": {
+        "mean": 14.35,
+        "std": 5.01,
+        "median": 15.6,
+        "q25": 11.32,
+        "q75": 18.24,
+        "iqr": 6.92,
+        "max": 30.3,
+        "champion_rate_pce_ge_18": 28.25
+      },
+      "chemical_features": {
+        "multi_cation_fraction": 0.791,
+        "mixed_halide_fraction": 0.902,
+        "lead_free_fraction": 0.0,
+        "nip_architecture_fraction": 0.851
+      }
+    },
+    "Cluster_2": {
+      "cluster_id": 2,
+      "archetype_name": "Mixed Inorganic-Organic Composite Formulations",
+      "sample_count": 709,
+      "percentage_of_dataset": 1.71,
+      "pce_statistics": {
+        "mean": 10.24,
+        "std": 4.71,
+        "median": 10.45,
+        "q25": 7.08,
+        "q75": 13.5,
+        "iqr": 6.42,
+        "max": 21.98,
+        "champion_rate_pce_ge_18": 4.65
+      },
+      "chemical_features": {
+        "multi_cation_fraction": 0.37,
+        "mixed_halide_fraction": 0.188,
+        "lead_free_fraction": 0.0,
+        "nip_architecture_fraction": 0.315
+      }
+    },
+    "Cluster_3": {
+      "cluster_id": 3,
+      "archetype_name": "Lead-Free / Tin-Bismuth Perovskites",
+      "sample_count": 999,
+      "percentage_of_dataset": 2.41,
+      "pce_statistics": {
+        "mean": 2.68,
+        "std": 2.71,
+        "median": 1.72,
+        "q25": 0.44,
+        "q75": 4.2,
+        "iqr": 3.76,
+        "max": 17.79,
+        "champion_rate_pce_ge_18": 0.0
+      },
+      "chemical_features": {
+        "multi_cation_fraction": 0.243,
+        "mixed_halide_fraction": 0.138,
+        "lead_free_fraction": 0.994,
+        "nip_architecture_fraction": 0.546
+      }
+    },
+    "Cluster_4": {
+      "cluster_id": 4,
+      "archetype_name": "Traditional MAPbI3 Methylammonium Formulation",
+      "sample_count": 10124,
+      "percentage_of_dataset": 24.44,
+      "pce_statistics": {
+        "mean": 11.9,
+        "std": 4.7,
+        "median": 12.49,
+        "q25": 9.0,
+        "q75": 15.4,
+        "iqr": 6.4,
+        "max": 31.4,
+        "champion_rate_pce_ge_18": 7.92
+      },
+      "chemical_features": {
+        "multi_cation_fraction": 0.076,
+        "mixed_halide_fraction": 0.022,
+        "lead_free_fraction": 0.0,
+        "nip_architecture_fraction": 0.0
+      }
+    }
+  }
+}

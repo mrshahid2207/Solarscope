@@ -1,0 +1,51 @@
+{
+  "Dummy (Mean)": {
+    "CV_R2": "-0.0005 +/- 0.0004",
+    "Test_MAE": 4.2579,
+    "Test_RMSE": 5.1888,
+    "Test_R2": -0.0003,
+    "Fit_Time_s": 0.0
+  },
+  "Ridge": {
+    "CV_R2": "0.4996 +/- 0.0052",
+    "Test_MAE": 2.8298,
+    "Test_RMSE": 3.6998,
+    "Test_R2": 0.4914,
+    "Fit_Time_s": 0.43
+  },
+  "Random Forest (100 Trees)": {
+    "CV_R2": "0.5854 +/- 0.0013",
+    "Test_MAE": 2.4257,
+    "Test_RMSE": 3.2922,
+    "Test_R2": 0.5973,
+    "Fit_Time_s": 26.48
+  },
+  "Extra Trees (100 Trees)": {
+    "CV_R2": "0.5211 +/- 0.0075",
+    "Test_MAE": 2.6009,
+    "Test_RMSE": 3.5528,
+    "Test_R2": 0.531,
+    "Fit_Time_s": 31.94
+  },
+  "XGBoost (Depth 6)": {
+    "CV_R2": "0.5123 +/- 0.0047",
+    "Test_MAE": 2.8059,
+    "Test_RMSE": 3.6453,
+    "Test_R2": 0.5063,
+    "Fit_Time_s": 0.7
+  },
+  "XGBoost (Depth 8)": {
+    "CV_R2": "0.5756 +/- 0.0053",
+    "Test_MAE": 2.5433,
+    "Test_RMSE": 3.3837,
+    "Test_R2": 0.5746,
+    "Fit_Time_s": 1.22
+  },
+  "XGBoost (Depth 10)": {
+    "CV_R2": "0.5982 +/- 0.0028",
+    "Test_MAE": 2.4275,
+    "Test_RMSE": 3.2727,
+    "Test_R2": 0.6021,
+    "Fit_Time_s": 2.21
+  }
+}

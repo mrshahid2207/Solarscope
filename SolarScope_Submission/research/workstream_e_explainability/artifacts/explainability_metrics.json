@@ -1,0 +1,82 @@
+{
+  "model": "Random Forest Conformal Regressor",
+  "train_samples": 28992,
+  "calibration_samples": 4142,
+  "test_samples": 8284,
+  "test_metrics": {
+    "MAE": 2.1807,
+    "RMSE": 3.0377,
+    "R2": 0.6531
+  },
+  "conformal_calibration": {
+    "cal_size": 4142,
+    "q_90": 5.1293,
+    "q_95": 6.6614,
+    "empirical_coverage_90_pct": 90.86,
+    "empirical_coverage_95_pct": 95.53,
+    "average_width_90": 10.121,
+    "average_width_95": 13.052
+  },
+  "global_permutation_importance_top15": {
+    "Perovskite_deposition_quenching_induced_crystallisation": {
+      "mean_decrease_r2": 0.24519,
+      "std": 0.01292
+    },
+    "HTL_stack_sequence": {
+      "mean_decrease_r2": 0.15513,
+      "std": 0.01617
+    },
+    "Perovskite_composition_c_ions": {
+      "mean_decrease_r2": 0.13656,
+      "std": 0.01869
+    },
+    "Perovskite_composition_b_ions": {
+      "mean_decrease_r2": 0.1148,
+      "std": 0.01799
+    },
+    "Perovskite_composition_a_ions": {
+      "mean_decrease_r2": 0.11472,
+      "std": 0.01207
+    },
+    "Perovskite_deposition_solvents": {
+      "mean_decrease_r2": 0.10671,
+      "std": 0.01681
+    },
+    "Perovskite_deposition_thermal_annealing_time": {
+      "mean_decrease_r2": 0.10091,
+      "std": 0.013
+    },
+    "Backcontact_thickness_list": {
+      "mean_decrease_r2": 0.06504,
+      "std": 0.00391
+    },
+    "Perovskite_thickness": {
+      "mean_decrease_r2": 0.05886,
+      "std": 0.00842
+    },
+    "HTL_deposition_procedure": {
+      "mean_decrease_r2": 0.05146,
+      "std": 0.00832
+    },
+    "Perovskite_additives_compounds": {
+      "mean_decrease_r2": 0.04978,
+      "std": 0.00506
+    },
+    "ETL_stack_sequence": {
+      "mean_decrease_r2": 0.04867,
+      "std": 0.00263
+    },
+    "Perovskite_deposition_thermal_annealing_temperature": {
+      "mean_decrease_r2": 0.04288,
+      "std": 0.004
+    },
+    "ETL_deposition_procedure": {
+      "mean_decrease_r2": 0.03441,
+      "std": 0.00546
+    },
+    "Cell_stack_sequence": {
+      "mean_decrease_r2": 0.02837,
+      "std": 0.00251
+    }
+  }
+}

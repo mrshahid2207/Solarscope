@@ -1,0 +1,124 @@
+{
+  "target": "JV_default_PCE",
+  "total_clean_samples": 41418,
+  "train_samples": 33134,
+  "test_samples": 8284,
+  "features_count": 25,
+  "benchmark": {
+    "Random Forest (Baseline)": {
+      "MAE": 2.1283,
+      "RMSE": 2.972,
+      "R2": 0.668,
+      "MedAE": 1.5049
+    },
+    "XGBoost (Baseline)": {
+      "MAE": 2.7345,
+      "RMSE": 3.5408,
+      "R2": 0.5287,
+      "MedAE": 2.2169
+    },
+    "XGBoost (Tuned)": {
+      "MAE": 2.6754,
+      "RMSE": 3.4839,
+      "R2": 0.5437,
+      "MedAE": 2.1454
+    },
+    "Extra Trees": {
+      "MAE": 2.1914,
+      "RMSE": 3.1125,
+      "R2": 0.6359,
+      "MedAE": 1.5059
+    },
+    "Ridge Regression (Linear Baseline)": {
+      "MAE": 2.8178,
+      "RMSE": 3.6541,
+      "R2": 0.4981,
+      "MedAE": 2.3038
+    }
+  },
+  "best_model": "Random Forest (Baseline)",
+  "model_feature_importance_top20": {
+    "Perovskite_deposition_quenching_induced_crystallisation": 0.13159,
+    "Perovskite_deposition_thermal_annealing_time": 0.04531,
+    "Perovskite_thickness": 0.03813,
+    "Backcontact_thickness_list": 0.03716,
+    "Perovskite_composition_b_ions_Pb": 0.03705,
+    "Perovskite_deposition_thermal_annealing_temperature": 0.03518,
+    "Perovskite_composition_a_ions_FA; MA": 0.02724,
+    "HTL_stack_sequence_PEDOT:PSS": 0.02651,
+    "Perovskite_composition_c_ions_Br": 0.0254,
+    "Perovskite_composition_c_ions_Br; I": 0.02033,
+    "Perovskite_composition_b_ions_Sn": 0.01934,
+    "Perovskite_deposition_solvents_DMF; DMSO >> IPA": 0.01795,
+    "HTL_deposition_procedure_Unknown": 0.0133,
+    "HTL_stack_sequence_none": 0.01274,
+    "Perovskite_additives_compounds_Cl": 0.01152,
+    "HTL_stack_sequence_PTAA": 0.01064,
+    "missingindicator_Backcontact_thickness_list": 0.00991,
+    "Perovskite_deposition_solvents_GBL": 0.00894,
+    "ETL_deposition_procedure_Spin-coating | Spin-coating": 0.00854,
+    "HTL_stack_sequence_Spiro-MeOTAD": 0.00826
+  },
+  "permutation_importance_top15": {
+    "Perovskite_deposition_quenching_induced_crystallisation": {
+      "mean_decrease_r2": 0.21573,
+      "std": 0.01163
+    },
+    "HTL_stack_sequence": {
+      "mean_decrease_r2": 0.20498,
+      "std": 0.01537
+    },
+    "Perovskite_composition_b_ions": {
+      "mean_decrease_r2": 0.14314,
+      "std": 0.01003
+    },
+    "Perovskite_deposition_solvents": {
+      "mean_decrease_r2": 0.12537,
+      "std": 0.00848
+    },
+    "Perovskite_composition_a_ions": {
+      "mean_decrease_r2": 0.12225,
+      "std": 0.01132
+    },
+    "Perovskite_composition_c_ions": {
+      "mean_decrease_r2": 0.11037,
+      "std": 0.01717
+    },
+    "Perovskite_deposition_thermal_annealing_time": {
+      "mean_decrease_r2": 0.08358,
+      "std": 0.0065
+    },
+    "Backcontact_thickness_list": {
+      "mean_decrease_r2": 0.06108,
+      "std": 0.00668
+    },
+    "Perovskite_additives_compounds": {
+      "mean_decrease_r2": 0.06086,
+      "std": 0.0031
+    },
+    "Perovskite_thickness": {
+      "mean_decrease_r2": 0.05648,
+      "std": 0.00805
+    },
+    "ETL_stack_sequence": {
+      "mean_decrease_r2": 0.04685,
+      "std": 0.00301
+    },
+    "Perovskite_deposition_thermal_annealing_temperature": {
+      "mean_decrease_r2": 0.04454,
+      "std": 0.0051
+    },
+    "HTL_deposition_procedure": {
+      "mean_decrease_r2": 0.04297,
+      "std": 0.00704
+    },
+    "ETL_deposition_procedure": {
+      "mean_decrease_r2": 0.03208,
+      "std": 0.00348
+    },
+    "Backcontact_stack_sequence": {
+      "mean_decrease_r2": 0.02591,
+      "std": 0.00279
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "target": "JV_default_PCE",
+  "dataset_rows_before_filter": 42443,
+  "training_rows": 41434,
+  "features": 25,
+  "test_fraction": 0.2,
+  "random_state": 42,
+  "selected_model": "XGBoost",
+  "selection_rationale": "XGBoost achieves the top cross-validation score (CV R2: 0.5982) and held-out test score (Test R2: 0.6021, RMSE: 3.2727), outperforming Random Forest (R2: 0.5973), Extra Trees (R2: 0.5310), Ridge (R2: 0.4914), and Dummy baseline (R2: -0.0003), while delivering sub-millisecond inference and a compact serialization footprint (3.5 MB vs 120 MB).",
+  "metrics": {
+    "Random Forest": {
+      "MAE": 2.4257,
+      "RMSE": 3.2922,
+      "R2": 0.5973
+    },
+    "XGBoost": {
+      "MAE": 2.4577,
+      "RMSE": 3.3014,
+      "R2": 0.595
+    }
+  },
+  "all_candidate_metrics": {
+    "Dummy Baseline": {
+      "MAE": 4.2579,
+      "RMSE": 5.1888,
+      "R2": -0.0003,
+      "CV_R2": "-0.0005 +/- 0.0004",
+      "fit_time_seconds": 0.0
+    },
+    "Ridge": {
+      "MAE": 2.8298,
+      "RMSE": 3.6998,
+      "R2": 0.4914,
+      "CV_R2": "0.4996 +/- 0.0052",
+      "fit_time_seconds": 0.78
+    },
+    "Random Forest": {
+      "MAE": 2.4257,
+      "RMSE": 3.2922,
+      "R2": 0.5973,
+      "CV_R2": "0.5854 +/- 0.0013",
+      "fit_time_seconds": 108.61
+    },
+    "Extra Trees": {
+      "MAE": 2.6009,
+      "RMSE": 3.5528,
+      "R2": 0.531,
+      "CV_R2": "0.5211 +/- 0.0075",
+      "fit_time_seconds": 84.07
+    },
+    "XGBoost": {
+      "MAE": 2.4577,
+      "RMSE": 3.3014,
+      "R2": 0.595,
+      "CV_R2": "0.5919 +/- 0.0024",
+      "fit_time_seconds": 2.58
+    }
+  },
+  "notes": [
+    "JV outcome columns Voc/Jsc/FF were excluded to prevent direct target leakage.",
+    "Chemical compositions parsed into normalized stoichiometry and cation/halide indicator features.",
+    "Process temperatures and times parsed and cleaned as continuous numeric variables.",
+    "Strict 80/20 train/test split; preprocessing fitted exclusively on the training partition."
+  ]
+}

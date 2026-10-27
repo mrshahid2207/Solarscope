@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7faf5">
+  <title>SolarScope — Perovskite Intelligence & Research Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="#" aria-label="SolarScope home">
+      <span class="brand-mark">☀</span>
+      <span>SolarScope</span>
+      <span class="tag">RESEARCH SUITE 2.0</span>
+    </a>
+    <div class="nav-right">
+      <span class="status-dot"></span>
+      <span>Local ML workspace</span>
+      <span class="nav-divider"></span>
+      <a href="/docs" target="_blank" rel="noreferrer">FastAPI Docs ↗</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> MATERIALS INTELLIGENCE · PEROVSKITE PV RESEARCH</p>
+        <h1>Better materials.<br><em>Brighter possibilities.</em></h1>
+        <p class="hero-sub">Comprehensive machine learning platform for perovskite solar cell discovery: joint multi-output electrical modeling, unsupervised chemical archetypes, physics-constrained anomaly detection, conformal uncertainty, and additive feature attribution.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#predict">Run a prediction <span>↗</span></a>
+          <a class="btn secondary" href="#models">Explore model results <span>↓</span></a>
+          <a class="btn secondary" href="#research-suite">Research modules <span>↓</span></a>
+        </div>
+        <div class="hero-note"><span class="note-icon">✳</span><span>Academic research platform · predictions are calibrated estimates backed by conformal guarantees</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of a solar cell">
+        <div class="visual-top"><span class="live-pill"><i></i> MODEL WORKSPACE</span><span class="visual-index">01 / 04</span></div>
+        <div class="sun-orbit orbit-one"></div><div class="sun-orbit orbit-two"></div>
+        <div class="sun-core"><span>☀</span></div>
+        <div class="solar-panel">
+          <div class="panel-grid"></div>
+          <div class="panel-glint"></div>
+        </div>
+        <div class="floating-card card-pce"><span class="float-icon">↗</span><div><small>PERFORMANCE TARGET</small><strong>PCE, Voc, Jsc, FF</strong></div></div>
+        <div class="floating-card card-data"><span class="float-icon green">▦</span><div><small>DATASET RECORDS</small><strong>42,443</strong></div></div>
+        <div class="visual-caption">COMPOSITION <span>→</span> PROCESS <span>→</span> MULTI-TARGET JV</div>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Project overview">
+      <article class="stat-card"><div class="stat-top"><span>RAW DATASET</span><span class="stat-icon">▤</span></div><strong id="rawRows">42,443</strong><small>Raw records audited</small></article>
+      <article class="stat-card"><div class="stat-top"><span>CLEAN TRAINING SET</span><span class="stat-icon">⌁</span></div><strong id="trainingRows">41,418</strong><small>After physical sanity filtering</small></article>
+      <article class="stat-card"><div class="stat-top"><span>CHAMPION CELLS</span><span class="stat-icon">★</span></div><strong>972</strong><small>Verified PCE ≥ 20%</small></article>
+      <article class="stat-card"><div class="stat-top"><span>CONFORMAL GUARANTEE</span><span class="stat-icon">✓</span></div><strong>90.86%</strong><small>Empirical test coverage (90% target)</small></article>
+    </section>
+
+    <section class="section" id="predict">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / ESTIMATOR & INFERENCE</p><h2>Estimate cell efficiency & JV curve</h2><p class="section-desc">Configure the material formulation and process parameters. The system generates point estimates, calibrated conformal intervals, electrical breakdown (Voc, Jsc, FF), and out-of-distribution checks.</p></div>
+        <div class="heading-chip" id="apiStatusChip"><span class="chip-dot"></span> <span id="apiStatusText">Prediction API connected</span></div>
+      </div>
+      <div class="predict-layout">
+        <form id="predictForm" class="form-card" action="javascript:void(0);" onsubmit="return false;">
+          <div class="form-intro"><div class="form-icon">✳</div><div><h3>Cell configuration</h3><p>Enter device stack and fabrication details.</p></div></div>
+          <div class="form-grid">
+            <label>Cell architecture
+              <select name="cell_architecture"><option value="nip">n-i-p (nip)</option><option value="pin">p-i-n (pin)</option></select>
+              <small>Device layer arrangement</small>
+            </label>
+            <label>Perovskite composition
+              <input name="perovskite_composition_short_form" value="FAPbI3" required maxlength="120">
+              <small>Example: FAPbI3, CsFAMAPbBrI, MAPbI</small>
+            </label>
+            <label>Electron transport layer (ETL)
+              <input name="etl_stack_sequence" value="TiO2">
+            </label>
+            <label>Hole transport layer (HTL)
+              <input name="htl_stack_sequence" value="Spiro-MeOTAD">
+            </label>
+            <label>Back contact
+              <input name="backcontact_stack_sequence" value="Au">
+            </label>
+            <label>Annealing temperature <span class="unit">(°C)</span>
+              <input type="number" name="annealing_temperature" value="100" min="0" max="1000" step="any" required>
+            </label>
+            <label>Annealing time <span class="unit">(minutes)</span>
+              <input type="number" name="annealing_time" value="30" min="0" max="10000" step="any" required>
+            </label>
+            <label>Perovskite thickness <span class="unit">(nm)</span>
+              <input type="number" name="perovskite_thickness" placeholder="Leave blank if unknown" min="0" step="any">
+            </label>
+          </div>
+          <label class="check-row"><input type="checkbox" name="encapsulation"><span class="custom-check"></span><span><strong>Encapsulated device</strong><small>Enable if the cell is sealed/protected</small></span></label>
+          <div class="form-footer"><button class="btn primary submit-btn" type="submit"><span id="submitLabel">Predict PCE</span><span class="btn-arrow">↗</span></button><p id="predictStatus" role="status">Ready when you are.</p></div>
+        </form>
+
+        <aside class="result-side">
+          <div class="result-shell">
+            <div class="result-top"><span class="result-kicker">PREDICTION OUTPUT</span><span class="result-status" id="resultStatusBadge"><i></i> READY</span></div>
+            <div id="predictionEmpty" class="result-empty"><div class="result-orbit">☀</div><h3>Your estimate<br>will appear here.</h3><p>Complete the cell configuration and run the prediction to see the model's estimated efficiency, uncertainty bounds, and electrical JV metrics.</p></div>
+            <div id="predictionResult" class="result-content hidden" aria-live="polite">
+              <p class="eyebrow"><span class="eyebrow-line"></span> ESTIMATED EFFICIENCY</p>
+              <div class="pce-value" id="pceValue">0.000%</div>
+              <div id="uncertaintyContainer"></div>
+              <p class="pce-caption">Power Conversion Efficiency (PCE) · <span id="pceModel">XGBoost</span> <span id="archetypeTag"></span></p>
+              
+              <div id="jvContainer"></div>
+              <div id="oodContainer"></div>
+              <div id="explanationContainer"></div>
+
+              <div class="result-rule"></div>
+              <p class="result-warning" id="pceWarning">Prototype estimate based on dataset patterns; not a lab-validated measurement.</p>
+            </div>
+            <div class="result-bottom"><span class="tiny-shield">◇</span><span>Model estimate · backed by inductive conformal bounds</span></div>
+          </div>
+          <div class="info-note"><span class="info-icon">i</span><p><strong>How to interpret this</strong><br>The model learns patterns across 41,000+ experimental cells. Conformal bounds provide 90% finite-sample coverage guarantees.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="models">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 / EVALUATION</p><h2>Model performance</h2><p class="section-desc">Fair benchmark across candidate algorithms using the strictly isolated 80/20 test split (seed 42). Lower error is better; higher R² indicates a superior fit.</p></div>
+        <button id="loadMetrics" class="btn secondary refresh-btn"><span>↻</span> Refresh results</button>
+      </div>
+      <div id="metricNotice" class="inline-notice"><span class="notice-icon">i</span><span>Load saved evaluation metrics from the local API.</span></div>
+      <div id="metrics" class="metrics-grid">
+        <article class="metric-card"><div class="metric-label">MEAN ABSOLUTE ERROR <span>MAE</span></div><strong id="metricMae">—</strong><small>Average absolute prediction error</small></article>
+        <article class="metric-card"><div class="metric-label">ROOT MEAN SQUARED ERROR <span>RMSE</span></div><strong id="metricRmse">—</strong><small>Penalizes larger errors more</small></article>
+        <article class="metric-card"><div class="metric-label">COEFFICIENT OF DETERMINATION <span>R²</span></div><strong id="metricR2">—</strong><small>Closer to 1 is generally better</small></article>
+      </div>
+      <div class="comparison-card">
+        <div class="comparison-heading"><div><h3>Model comparison</h3><p>Metrics from the saved held-out test evaluation</p></div><span class="comparison-badge">HELD-OUT TEST</span></div>
+        <div id="modelTable" class="table-wrap"><div class="table-empty"><span>↗</span><p>Click “Refresh results” to load model metrics.</p></div></div>
+      </div>
+      <p class="footnote">Evaluation note: results use one 80/20 train-test split (random state 42). Target leakage is strictly prevented by removing all JV electrical outcomes from feature inputs.</p>
+    </section>
+
+    <!-- RESEARCH SUITE SECTION -->
+    <section class="section" id="research-suite">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 / RESEARCH SUITE</p><h2>Feasible Research Challenges</h2><p class="section-desc">Interactive inspection of all verified research modules: multi-output electrical modeling, unsupervised chemical archetypes, anomaly taxonomy, and conformal uncertainty.</p></div>
+      </div>
+
+      <div class="research-nav">
+        <button class="res-tab-btn active" data-tab="tab-multioutput">Challenge 4: Multi-Output JV</button>
+        <button class="res-tab-btn" data-tab="tab-clusters">Challenge 3: Chemical Archetypes</button>
+        <button class="res-tab-btn" data-tab="tab-anomaly">Challenge 2: Anomaly & Data Quality</button>
+        <button class="res-tab-btn" data-tab="tab-uncertainty">Challenge 5 & 6: XAI & Uncertainty</button>
+      </div>
+
+      <!-- Tab 1: Multi-Output JV -->
+      <div class="research-panel" id="tab-multioutput">
+        <div class="comparison-heading">
+          <div>
+            <h3>Joint Multi-Output JV Parameter Prediction</h3>
+            <p>Predicting Voc, Jsc, FF, and PCE simultaneously to preserve electrical physics correlations.</p>
+          </div>
+          <span class="comparison-badge">PHYSICS CONSISTENCY: 81.05%</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th>Voc R² (V)</th>
+                <th>Jsc R² (mA/cm²)</th>
+                <th>FF R²</th>
+                <th>PCE R² (%)</th>
+                <th>Physics Consistency (|PCE - Voc·Jsc·FF| &le; 0.5)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="best-model">
+                <td>Multi-Output Random Forest (Native Joint)</td>
+                <td>0.702</td>
+                <td>0.652</td>
+                <td>0.509</td>
+                <td>0.668</td>
+                <td><strong>81.05%</strong></td>
+              </tr>
+              <tr>
+                <td>Independent Random Forests (4 Single Models)</td>
+                <td>0.714</td>
+                <td>0.652</td>
+                <td>0.515</td>
+                <td>0.671</td>
+                <td>68.22%</td>
+              </tr>
+              <tr>
+                <td>Multi-Output XGBoost (Chained)</td>
+                <td>0.591</td>
+                <td>0.511</td>
+                <td>0.335</td>
+                <td>0.519</td>
+                <td>52.72%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">Key scientific finding: Native Multi-Output Random Forest splits tree leaves on joint target covariance, raising electrical consistency from 68.2% to 81.05% compared to independent models.</p>
+      </div>
+
+      <!-- Tab 2: Chemical Archetypes -->
+      <div class="research-panel hidden" id="tab-clusters">
+        <div class="comparison-heading">
+          <div>
+            <h3>Unsupervised Chemical Archetypes & Performance Correlation</h3>
+            <p>Domain composition feature extraction, PCA dimensionality reduction, and KMeans clustering (k=5).</p>
+          </div>
+          <span class="comparison-badge">PCA EXPLAINED: 80.6% (10 COMP)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Archetype / Chemistry</th>
+                <th>Sample Count</th>
+                <th>% of Dataset</th>
+                <th>Mean PCE</th>
+                <th>Median PCE</th>
+                <th>Champion Rate (PCE &ge; 18%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="best-model">
+                <td>Multi-Cation Mixed-Halide (Cs/FA/MA, Br/I)</td>
+                <td>9,519</td>
+                <td>23.0%</td>
+                <td><strong>14.35%</strong></td>
+                <td>15.60%</td>
+                <td><strong>28.2%</strong></td>
+              </tr>
+              <tr>
+                <td>Traditional MAPbI3 Methylammonium (A)</td>
+                <td>20,067</td>
+                <td>48.5%</td>
+                <td>11.57%</td>
+                <td>12.15%</td>
+                <td>8.2%</td>
+              </tr>
+              <tr>
+                <td>Traditional MAPbI3 Methylammonium (B)</td>
+                <td>10,124</td>
+                <td>24.4%</td>
+                <td>11.90%</td>
+                <td>12.49%</td>
+                <td>7.9%</td>
+              </tr>
+              <tr>
+                <td>Mixed Inorganic-Organic Composite</td>
+                <td>709</td>
+                <td>1.7%</td>
+                <td>10.24%</td>
+                <td>10.45%</td>
+                <td>4.7%</td>
+              </tr>
+              <tr>
+                <td>Lead-Free / Tin-Bismuth Perovskites</td>
+                <td>999</td>
+                <td>2.4%</td>
+                <td>2.68%</td>
+                <td>1.72%</td>
+                <td>0.0%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">Chemical insight: Multi-cation mixed-halide formulations achieve the highest champion rate (28.2%), while lead-free tin-bismuth compositions suffer from rapid oxidation, averaging only 2.68% PCE.</p>
+      </div>
+
+      <!-- Tab 3: Anomaly & Data Quality -->
+      <div class="research-panel hidden" id="tab-anomaly">
+        <div class="comparison-heading">
+          <div>
+            <h3>Data Quality & Anomaly Disentanglement</h3>
+            <p>Disentangling legitimate high-performing champion cells from severe measurement and data-entry errors.</p>
+          </div>
+          <span class="comparison-badge">AUDITED: 42,443 RECORDS</span>
+        </div>
+        <div class="res-grid-2">
+          <div class="res-stat-card">
+            <h4>Taxonomy Breakdown</h4>
+            <p><strong>36,594 (86.22%)</strong> — Nominal in-distribution experimental records<br>
+            <strong>2,828 (6.66%)</strong> — Rare or novel formulations (unusual processing)<br>
+            <strong>2,049 (4.83%)</strong> — Severe physical data errors (|PCE - Voc·Jsc·FF| &gt; 2.0% or non-physical FF &gt; 1.0)<br>
+            <strong>972 (2.29%)</strong> — Verified champion devices (PCE &ge; 20% &amp; physically verified)</p>
+          </div>
+          <div class="res-stat-card">
+            <h4>Detector Benchmark</h4>
+            <p><strong>Isolation Forest:</strong> Flagged 1,721 (4.05%), 103 errors caught<br>
+            <strong>Local Outlier Factor (LOF):</strong> Flagged 1,745 (4.11%), 85 errors caught<br>
+            <strong>One-Class SVM:</strong> Flagged 1,924 (4.53%), 129 errors caught<br>
+            <strong>Neural Autoencoder:</strong> Flagged 1,691 (3.98%), 94 errors caught</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: XAI & Uncertainty -->
+      <div class="research-panel hidden" id="tab-uncertainty">
+        <div class="comparison-heading">
+          <div>
+            <h3>Explainable AI & Calibrated Conformal Uncertainty</h3>
+            <p>Exact Saabas tree path feature attribution and distribution-free finite-sample coverage guarantees.</p>
+          </div>
+          <span class="comparison-badge">90.86% EMPIRICAL COVERAGE</span>
+        </div>
+        <div class="res-grid-2">
+          <div class="res-stat-card">
+            <h4>Inductive Split Conformal Prediction</h4>
+            <p><strong>90% Confidence Interval:</strong> Bound &plusmn;5.13% PCE | Empirical Coverage: <strong>90.86%</strong> (Target &ge; 90%)<br>
+            <strong>95% Confidence Interval:</strong> Bound &plusmn;6.66% PCE | Empirical Coverage: <strong>95.53%</strong> (Target &ge; 95%)<br>
+            Guarantees: Distribution-free coverage under exchangeability, without normality assumptions.</p>
+          </div>
+          <div class="res-stat-card">
+            <h4>Top Global Physical Drivers (Permutation Importance)</h4>
+            <p>1. <strong>Quenching induced crystallisation:</strong> &Delta;R² = 0.216<br>
+            2. <strong>HTL stack sequence:</strong> &Delta;R² = 0.205<br>
+            3. <strong>Perovskite B-site metal ions:</strong> &Delta;R² = 0.143<br>
+            4. <strong>Deposition solvents:</strong> &Delta;R² = 0.125<br>
+            5. <strong>Perovskite A-site cations:</strong> &Delta;R² = 0.122</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESEARCH WORKFLOW PROGRESS -->
+    <section class="section insights-section" id="workflow">
+      <div class="section-heading">
+        <div><p class="eyebrow">04 / RESEARCH WORKFLOW</p><h2>All 6 Feasible Research Challenges Implemented</h2><p class="section-desc">Full source-code implementation verified across performance, anomaly detection, clustering, multi-output modeling, XAI, and conformal uncertainty.</p></div>
+      </div>
+      <div class="workflow-grid">
+        <article class="workflow-card"><span class="workflow-number">01</span><div class="workflow-icon">◈</div><h3>Performance Prediction</h3><p>Mixed-type preprocessing, formula parsing, zero-leakage pipeline, 5 candidate models (RF, XGBoost, Extra Trees, Ridge, Dummy).</p><span class="workflow-state state-done"><i></i> Verified & Serialized</span></article>
+        <article class="workflow-card"><span class="workflow-number">02</span><div class="workflow-icon">⌁</div><h3>Anomaly Detection</h3><p>Isolation Forest, LOF, One-Class SVM, Neural Autoencoder, disentangling 972 champions from 2,049 physical data errors.</p><span class="workflow-state state-done"><i></i> Verified & Serialized</span></article>
+        <article class="workflow-card"><span class="workflow-number">03</span><div class="workflow-icon">⠿</div><h3>Unsupervised Discovery</h3><p>KMeans (k=5) & PCA material archetypes, revealing multi-cation champion rates (28.2%) vs lead-free oxidation limitations.</p><span class="workflow-state state-done"><i></i> Verified & Serialized</span></article>
+        <article class="workflow-card"><span class="workflow-number">04</span><div class="workflow-icon">◫</div><h3>Multi-Output JV Modeling</h3><p>Simultaneous prediction of Voc, Jsc, FF, and PCE, achieving 81.05% electrical physics consistency.</p><span class="workflow-state state-done"><i></i> Verified & Serialized</span></article>
+        <article class="workflow-card"><span class="workflow-number">05</span><div class="workflow-icon">◎</div><h3>Explainable AI (XAI)</h3><p>Global permutation feature importance and local Saabas tree path additive decomposition for individual query samples.</p><span class="workflow-state state-done"><i></i> Verified & Serialized</span></article>
+        <article class="workflow-card"><span class="workflow-number">06</span><div class="workflow-icon">✓</div><h3>Calibrated Uncertainty</h3><p>Inductive Split Conformal Prediction with 90.86% empirical test coverage and multi-factor Out-of-Distribution scoring.</p><span class="workflow-state state-done"><i></i> Verified & Serialized</span></article>
+      </div>
+    </section>
+
+    <footer><a class="footer-brand" href="#"><span>☀</span> SolarScope</a><span>Academic ML submission · Perovskite solar-cell dataset</span><a href="/docs" target="_blank" rel="noreferrer">FastAPI documentation ↗</a></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+*.local
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup and temp files
+backup_*/
+*.bak
+*.tmp
+
+# Large binaries and submission archives (>100MB violates GitHub push limit)
+*.zip
+*.joblib

@@ -1,0 +1,32 @@
+{
+  "Dummy (Mean Baseline)": {
+    "MAE": 4.2579,
+    "RMSE": 5.1888,
+    "R2": -0.0003,
+    "Fit_Time_sec": 0.0
+  },
+  "Ridge (L2 Linear)": {
+    "MAE": 2.8298,
+    "RMSE": 3.6998,
+    "R2": 0.4914,
+    "Fit_Time_sec": 0.58
+  },
+  "XGBoost (Default Depth=6)": {
+    "MAE": 2.8059,
+    "RMSE": 3.6453,
+    "R2": 0.5063,
+    "Fit_Time_sec": 3.02
+  },
+  "XGBoost (Tuned Depth=8)": {
+    "MAE": 2.5433,
+    "RMSE": 3.3837,
+    "R2": 0.5746,
+    "Fit_Time_sec": 1.62
+  },
+  "Random Forest (100 Trees)": {
+    "MAE": 2.4257,
+    "RMSE": 3.2922,
+    "R2": 0.5973,
+    "Fit_Time_sec": 25.07
+  }
+}
